@@ -1,0 +1,9 @@
+Studio Audio Caster will be installed as a 64-bit VST3 bundle in:
+
+C:\Program Files\Common Files\VST3
+
+Close your DAW/VST3 host before installing or updating the plug-in.
+
+The optional firewall task only opens the configured web-player port on the Windows Private network profile. The installer does not change your DAW, port-forward the router, or expose the stream on Public networks.
+
+After installation, rescan VST3 plug-ins in your host if it does not discover the plug-in automatically.

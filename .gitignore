@@ -1,0 +1,10 @@
+/target/
+/.idea/
+/.vscode/
+*.log
+*.local
+Thumbs.db
+Desktop.ini
+.DS_Store
+.env
+.env.*

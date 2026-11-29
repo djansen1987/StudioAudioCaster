@@ -1,0 +1,64 @@
+name: Build VST3
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-vst3:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.95.0
+          components: rustfmt,clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+      - name: Bundle VST3
+        run: cargo xtask bundle studio_audio_caster --release
+      - name: Verify VST3 bundle
+        shell: pwsh
+        run: |
+          $bundles = Get-ChildItem target\bundled -Recurse -Filter *.vst3
+          if (-not $bundles) {
+            throw "No .vst3 bundle was produced"
+          }
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
+            Where-Object name -eq "studio_audio_caster" |
+            Select-Object -ExpandProperty version
+          $compiler = @(
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $compiler) {
+            throw "ISCC.exe was not found after installing Inno Setup"
+          }
+          & $compiler "/DMyAppVersion=$version" "installer\StudioAudioCaster.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup compilation failed with exit code $LASTEXITCODE"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-audio-caster-vst3-windows
+          path: target/bundled/**
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-audio-caster-installer-windows
+          path: target/installer/*.exe
+          if-no-files-found: error

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84" role="img" aria-labelledby="title description">
+  <title id="title">Studio Audio Caster</title>
+  <desc id="description">An audio waveform flowing into a compact transmission signal.</desc>
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#263b31"/>
+      <stop offset="1" stop-color="#121b17"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b0e6b9"/>
+      <stop offset=".55" stop-color="#78d89a"/>
+      <stop offset="1" stop-color="#45ad73"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="80" height="80" rx="22" fill="url(#surface)" stroke="#78d89a" stroke-width="2"/>
+  <circle cx="42" cy="42" r="29" fill="none" stroke="#9bcfa9" stroke-width="1.5" opacity=".1"/>
+  <g fill="url(#wave)">
+    <rect x="15" y="34" width="4" height="16" rx="2"/>
+    <rect x="23" y="27" width="4" height="30" rx="2"/>
+    <rect x="31" y="19" width="4" height="46" rx="2"/>
+    <rect x="39" y="25" width="4" height="34" rx="2"/>
+    <rect x="47" y="32" width="4" height="20" rx="2"/>
+  </g>
+  <circle cx="58" cy="42" r="3.5" fill="#efbc70"/>
+  <path d="M64 35a9 9 0 0 1 0 14M69 29a17 17 0 0 1 0 26" fill="none" stroke="#b0e6b9" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+</svg>
