@@ -11,7 +11,7 @@ jobs:
   windows-vst3:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.95.0
@@ -40,15 +40,18 @@ jobs:
           $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
             Where-Object name -eq "studio_audio_caster" |
             Select-Object -ExpandProperty version
-          $compiler = @(
+          $compilerCommand = Get-Command iscc.exe -CommandType Application -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty Source
+          $compilerPath = @(
+            $compilerCommand,
             "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
             "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe",
             "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
           ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $compiler) {
+          if (-not $compilerPath) {
             throw "ISCC.exe was not found after installing Inno Setup"
           }
-          & $compiler "/DMyAppVersion=$version" "installer\StudioAudioCaster.iss"
+          & $compilerPath "/DMyAppVersion=$version" "installer\StudioAudioCaster.iss"
           if ($LASTEXITCODE -ne 0) {
             throw "Inno Setup compilation failed with exit code $LASTEXITCODE"
           }
